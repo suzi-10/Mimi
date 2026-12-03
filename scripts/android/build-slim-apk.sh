@@ -56,7 +56,14 @@ if [ -z "$keystore" ]; then
   done
 fi
 if [ -z "$keystore" ]; then
-  keystore="$(find "${HOME}" -maxdepth 6 -type f -name '*.keystore' -print -quit 2>/dev/null || true)"
+  for root in "${HOME}" "${ANDROID_HOME:-/usr/local/lib/android/sdk}" "${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}" "${RUNNER_TEMP:-/tmp}"; do
+    if [ -d "$root" ]; then
+      keystore="$(find "$root" -maxdepth 6 -type f -name '*.keystore' -print -quit 2>/dev/null || true)"
+      if [ -n "$keystore" ]; then
+        break
+      fi
+    fi
+  done
 fi
 echo "signing key: ${keystore:-<none found>}"
 
@@ -65,14 +72,21 @@ python3 scripts/android/strip-abis.py "$apk" "$stripped" "$abis"
 "$build_tools/zipalign" -f -P 16 4 "$stripped" "$aligned"
 
 if [ -n "$keystore" ] && [ -f "$keystore" ]; then
+  # The alias differs between Gradle's generated debug key and a key we made
+  # earlier, so read it from the store instead of assuming one.
+  alias_name="$(keytool -list -keystore "$keystore" -storepass android 2>/dev/null \
+    | awk -F, '/PrivateKeyEntry/ {print $1}' | head -n 1 | tr -d '\r' || true)"
+  alias_name="${alias_name:-androiddebugkey}"
+  echo "signing alias: $alias_name"
   "$build_tools/apksigner" sign --ks "$keystore" \
     --ks-pass pass:android --key-pass pass:android \
-    --ks-key-alias androiddebugkey \
+    --ks-key-alias "$alias_name" \
     --out "$signed" "$aligned"
 else
   # A generated key keeps the artifact installable; it only means this APK
   # cannot upgrade over a build signed with a different key.
   keystore="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/mimi-slim-signing.jks"
+  rm -f "$keystore"
   keytool -genkeypair -keystore "$keystore" -storepass android -keypass android \
     -alias mimi-slim -keyalg RSA -keysize 2048 -validity 10000 \
     -dname "CN=Mimi Fork Slim, OU=Local, O=Mimi, C=CN"
