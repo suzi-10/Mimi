@@ -190,7 +190,7 @@ fn model_names_follow_selected_route_and_never_include_secrets_or_legacy_modes()
             config.translation_mode = mode;
             assert_eq!(
                 config.model_names(),
-                ["qwen-audio-3.0-asr-flash-streaming", model.raw_name()]
+                ["qwen-audio-3.1-asr-flash-streaming", model.raw_name()]
             );
         }
     }
@@ -201,7 +201,7 @@ fn model_names_follow_selected_route_and_never_include_secrets_or_legacy_modes()
     });
     assert_eq!(config.model_names().last().unwrap(), "selected-text-model");
     config.target_language = TargetLanguage::Original;
-    assert_eq!(config.model_names(), ["qwen-audio-3.0-asr-flash-streaming"]);
+    assert_eq!(config.model_names(), ["qwen-audio-3.1-asr-flash-streaming"]);
     for (provider, model) in [
         (
             ProviderKind::GoogleGeminiLive,

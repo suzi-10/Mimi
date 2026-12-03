@@ -1,4 +1,4 @@
-//! Audio 3.0 high-quality ASR protocol (`qwen-audio-3.0-asr-flash-streaming`)
+//! Audio 3.1 high-quality ASR protocol (`qwen-audio-3.1-asr-flash-streaming`)
 //! over DashScope's shared `/api-ws/v1/inference` endpoint. Authentication is
 //! a Bearer API key; no Workspace ID participates in the request.
 
@@ -24,7 +24,7 @@ pub struct Audio3ASREndpoint {
 }
 
 impl Audio3ASREndpoint {
-    pub const MODEL: &'static str = "qwen-audio-3.0-asr-flash-streaming";
+    pub const MODEL: &'static str = "qwen-audio-3.1-asr-flash-streaming";
 
     pub fn new() -> Result<Self, LiveTranslateProtocolError> {
         Ok(Self {
@@ -418,7 +418,7 @@ mod tests {
             }
             assert_eq!(
                 payload["payload"]["model"],
-                "qwen-audio-3.0-asr-flash-streaming"
+                "qwen-audio-3.1-asr-flash-streaming"
             );
         }
     }
@@ -447,7 +447,7 @@ mod tests {
 
         assert_eq!(header["action"], "run-task");
         assert_eq!(header["task_id"], "task-123");
-        assert_eq!(payload["model"], "qwen-audio-3.0-asr-flash-streaming");
+        assert_eq!(payload["model"], "qwen-audio-3.1-asr-flash-streaming");
         assert_eq!(parameters["format"], "pcm");
         assert_eq!(parameters["sample_rate"], 16_000);
         assert_eq!(parameters["semantic_punctuation_enabled"], true);

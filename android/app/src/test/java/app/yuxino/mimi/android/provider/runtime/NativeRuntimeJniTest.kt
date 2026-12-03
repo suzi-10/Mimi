@@ -688,7 +688,7 @@ class NativeRuntimeJniTest {
         val builtIn = NativeRuntimeConfiguration.endpoints(configuration())
         assertEquals("wss://dashscope.aliyuncs.com/api-ws/v1/inference", builtIn.getString("speechEndpoint"))
         assertTrue(builtIn.getString("textEndpoint").contains("/compatible-mode/v1/chat/completions"))
-        assertEquals(listOf("qwen-audio-3.0-asr-flash-streaming", "qwen-mt-lite"),
+        assertEquals(listOf("qwen-audio-3.1-asr-flash-streaming", "qwen-mt-lite"),
             app.yuxino.mimi.android.services.presentation.runtimeModelNames(configuration()))
         for (model in listOf("lite", "flash", "plus")) {
             assertEquals("qwen-mt-$model", app.yuxino.mimi.android.services.presentation.runtimeModelNames(
@@ -707,7 +707,7 @@ class NativeRuntimeJniTest {
         finally { NativeRuntimeConfiguration.command("stop", handle) }
         val original = buildRuntimeConfiguration(speech, TranslationConfiguration(provider = TextTranslationProvider.NONE), "nl", "zh", "lite")
         assertTrue(NativeRuntimeConfiguration.endpoints(original).isNull("textEndpoint"))
-        assertEquals(listOf("qwen-audio-3.0-asr-flash-streaming"), app.yuxino.mimi.android.services.presentation.runtimeModelNames(original))
+        assertEquals(listOf("qwen-audio-3.1-asr-flash-streaming"), app.yuxino.mimi.android.services.presentation.runtimeModelNames(original))
         val originalHandle = create(original)
         try { assertTrue(NativeRuntimeConfiguration.command("poll", originalHandle).has("snapshot")) }
         finally { NativeRuntimeConfiguration.command("stop", originalHandle) }
