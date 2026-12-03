@@ -94,36 +94,9 @@ jobs:
             echo '::error::Signing accepted a different certificate.'
             exit 1
           fi
-      - name: Build slim signed acceptance APK
+      - name: Build slim arm64 debug APK
         if: ${{ github.ref_type == 'tag' || inputs.packages == true }}
-        run: |
-          set -euo pipefail
-          cd android
-          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools/36.0.0"
-          apk=app/build/outputs/apk/release/app-release-unsigned.apk
-          python3 - "$apk" app-slim-unsigned.apk <<'PY'
-          import sys, zipfile
-          src, dst = sys.argv[1], sys.argv[2]
-          keep = {"arm64-v8a", "armeabi-v7a"}
-          zin = zipfile.ZipFile(src)
-          with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as zout:
-              for info in zin.infolist():
-                  name = info.filename
-                  if name.startswith("lib/") and name.split("/")[1] not in keep:
-                      continue
-                  zi = zipfile.ZipInfo(name, date_time=info.date_time)
-                  zi.compress_type = info.compress_type
-                  zi.external_attr = info.external_attr
-                  zout.writestr(zi, zin.read(name))
-          PY
-          "$sdk/zipalign" -f -P 16 4 app-slim-unsigned.apk app-slim-aligned.apk
-          test -f "$HOME/.android/debug.keystore"
-          "$sdk/apksigner" sign --ks "$HOME/.android/debug.keystore" \
-            --ks-pass pass:android --key-pass pass:android \
-            --ks-key-alias androiddebugkey \
-            --out app-release-slim.apk app-slim-aligned.apk
-          "$sdk/apksigner" verify --print-certs app-release-slim.apk
-          ls -l app-release-unsigned.apk app-release-slim.apk
+        run: bash scripts/android/build-slim-apk.sh debug arm64-v8a
       - name: Upload Android APK artifact
         if: ${{ github.ref_type == 'tag' || inputs.packages == true }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -152,10 +125,10 @@ jobs:
           name: mimi-android-release-mapping
           path: android/app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
-      - name: Upload slim signed APK
+      - name: Upload slim arm64 APK
         if: ${{ github.ref_type == 'tag' || inputs.packages == true }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: mimi-android-slim
-          path: android/app/build/outputs/apk/release/app-release-slim.apk
+          path: android/app/build/outputs/apk/debug/app-debug-slim.apk
           if-no-files-found: error

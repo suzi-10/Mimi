@@ -1,3 +1,11 @@
+> [!IMPORTANT]
+> **Unofficial fork that only publishes the "Audio 3.1" Android test build.** Upstream [yuxino/mimi](https://github.com/yuxino/mimi) still ships Audio 3.0 on Android.
+>
+> - **What changed**: only the Alibaba Cloud streaming recognition model id, `3.0` → `3.1` — 4 files, 9 lines. Protocol, endpoints and every other feature are untouched. See [FORK-NOTES.md](FORK-NOTES.md).
+> - **Which APK**: the [release](https://github.com/suzi-10/Mimi/releases/tag/audio3.1) has two — the ≈78 MB `coexist-debug` build **installs alongside the official app** (use this while waiting for the upstream update); the ≈13 MB `slim-arm` build shares the official package name, so the official Mimi **must be uninstalled first**.
+> - Both are signed with a CI debug key, so neither can update an official install. They are functionally identical; the 13 MB build only drops the `x86`/`x86_64` emulator ABIs.
+>
+> The README below is the upstream text, unchanged.
 <div align="center">
   <img src="src-tauri/icons/128x128@2x.png" width="96" alt="mimi">
   <h1>Mimi</h1>
