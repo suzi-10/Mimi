@@ -1,0 +1,109 @@
+name: publish-apks
+
+# Publishes the two Audio 3.1 APKs as release assets. The asset upload must run
+# on a GitHub runner: the maintainer's machine cannot reach uploads.github.com.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Run id of an `android` workflow run that uploaded mimi-android-debug and mimi-android-slim
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: audio3.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: android/version.properties
+          sparse-checkout-cone-mode: false
+      - name: Download both APKs from the build run
+        run: |
+          set -euo pipefail
+          gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" \
+            -n mimi-android-debug -n mimi-android-slim -D out || \
+            { gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" \
+              -n mimi-android-debug -D out/debug; \
+              gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" \
+              -n mimi-android-slim -D out/slim; }
+          find out -type f -name '*.apk' -print -exec ls -l {} \;
+      - name: Stage the assets under user-facing names
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^versionName=//p' android/version.properties)"
+          test -n "$version"
+          mkdir -p assets
+          debug_apk="$(find out -type f -name 'app-debug.apk' | head -1)"
+          slim_apk="$(find out -type f -name 'app-release-slim.apk' | head -1)"
+          test -n "$debug_apk"; test -n "$slim_apk"
+          cp "$debug_apk" "assets/mimi-${version}-audio3.1-coexist-debug.apk"
+          cp "$slim_apk" "assets/mimi-${version}-audio3.1-slim-arm.apk"
+          ls -l assets
+      - name: Create or update the release
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          ## English
+
+          Unofficial build of Mimi 1.7.15 with the Alibaba Cloud streaming recognition model
+          switched to `qwen-audio-3.1-asr-flash-streaming` (upstream still uses
+          `qwen-audio-3.0-asr-flash-streaming`). Same MIT-licensed source; only the model
+          identifier, its display name and the matching test assertions changed.
+
+          Two APKs, identical features, different package names and signatures — pick by
+          whether you need it to coexist with the official Mimi app:
+
+          | Asset | Size | Package | Coexists with official Mimi? |
+          | --- | --- | --- | --- |
+          | `mimi-1.7.15-audio3.1-coexist-debug.apk` | ~78 MB | `app.yuxino.mimi.android.dev` | **Yes** — a separate app, no uninstall needed |
+          | `mimi-1.7.15-audio3.1-slim-arm.apk` | ~13 MB | `app.yuxino.mimi.android` | **No** — uninstall the official Mimi first |
+
+          - Use the 78 MB `coexist-debug` asset if you just want to keep working until
+            upstream ships 3.1: it installs alongside the official app. It is a debug build,
+            so it carries debug symbols/logs and all four ABIs.
+          - Use the 13 MB `slim-arm` asset if you want a clean release build (R8, stripped,
+            `arm64-v8a` + `armeabi-v7a` only). It cannot be installed over the official app,
+            and uninstalling that one clears the API credentials stored in it.
+
+          Both are signed with a CI debug key, so neither can update an official install.
+          Details and provenance: [FORK-NOTES.md](https://github.com/suzi-10/Mimi/blob/audio3.1/FORK-NOTES.md).
+
+          ## 中文
+
+          非官方构建：Mimi 1.7.15，仅把阿里云流式识别模型从
+          `qwen-audio-3.0-asr-flash-streaming` 换成 `qwen-audio-3.1-asr-flash-streaming`，
+          其余源码未改（MIT 许可，© yuxino）。
+
+          两个包功能一样，区别是包名和签名，也就是能不能和手机上已装的官方 Mimi 共存：
+
+          | 附件 | 大小 | 包名 | 能跟官方版共存吗 |
+          | --- | --- | --- | --- |
+          | `mimi-1.7.15-audio3.1-coexist-debug.apk` | ≈78 MB | `app.yuxino.mimi.android.dev` | **能**，是两个独立 App，不用卸载 |
+          | `mimi-1.7.15-audio3.1-slim-arm.apk` | ≈13 MB | `app.yuxino.mimi.android` | **不能**，必须先卸载官方 Mimi |
+
+          - 只想先顶着用、等上游把 3.0 换成 3.1 → 用 78 MB 的 `coexist-debug`，它和官方版并存，
+            不用卸载、不用重填 Key；代价是 debug 构建（带调试日志、四个 ABI 全量）。
+          - 想要干净的 release 包（R8 压缩、符号已 strip、只保留 `arm64-v8a` + `armeabi-v7a`）
+            → 用 13 MB 的 `slim-arm`。它和官方版包名相同，装之前必须卸载官方 Mimi，
+            卸载会清掉 App 内保存的 API 凭据。
+
+          两个包都是 CI 调试密钥签名，都不能覆盖安装官方版。改动明细与构建来源见
+          [FORK-NOTES.md](https://github.com/suzi-10/Mimi/blob/audio3.1/FORK-NOTES.md)。
+          EOF
+          gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create "$TAG" -R "${{ github.repository }}" \
+              --target audio3.1 \
+              --title "Mimi 1.7.15 + Audio 3.1 (coexist-debug + slim-arm)" \
+              --notes-file notes.md
+          gh release upload "$TAG" assets/*.apk -R "${{ github.repository }}" --clobber
+          gh release edit "$TAG" -R "${{ github.repository }}" --notes-file notes.md
+          gh release view "$TAG" -R "${{ github.repository }}" --json url,assets \
+            -q '.url, (.assets[] | "\(.name) \(.size) \(.state)")'
