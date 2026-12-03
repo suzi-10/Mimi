@@ -65,13 +65,13 @@ jobs:
 
           | Asset | Size | Packaged ABI | Use it for |
           | --- | --- | --- | --- |
-          | `mimi-1.7.15-audio3.1-arm64-debug.apk` | ~35 MB | `arm64-v8a` only | **Most phones — recommended.** |
-          | `mimi-1.7.15-audio3.1-allabi-debug.apk` | ~75 MB | all four | Emulators (x86/x86_64) or pre-2017 32-bit ARM phones |
+          | `mimi-1.7.15-audio3.1-arm64-debug.apk` | 32.8 MB | `arm64-v8a` only | **Most phones — recommended.** |
+          | `mimi-1.7.15-audio3.1-allabi-debug.apk` | 78.6 MB | all four | Emulators (x86/x86_64) or pre-2017 32-bit ARM phones |
 
-          - Use the ~35 MB `arm64-debug` asset on a phone if you just want to keep working
+          - Use the 32.8 MB `arm64-debug` asset on a phone if you just want to keep working
             until upstream ships 3.1. It is the same debug build with the three unused ABI
             copies of `libmimi_android_jni.so` removed, realigned and re-signed.
-          - The ~75 MB `allabi-debug` asset is the untouched `assembleDebug` output.
+          - The 78.6 MB `allabi-debug` asset is the untouched `assembleDebug` output.
           - Both carry debug symbols/logs and are a little slower than the official release
             build; features are identical.
           - Because the application ID differs from the official app, the new install starts
@@ -92,10 +92,10 @@ jobs:
 
           | 附件 | 大小 | 打包的 ABI | 适合 |
           | --- | --- | --- | --- |
-          | `mimi-1.7.15-audio3.1-arm64-debug.apk` | ≈35 MB | 仅 `arm64-v8a` | **绝大多数手机，推荐** |
-          | `mimi-1.7.15-audio3.1-allabi-debug.apk` | ≈75 MB | 四个 ABI 全量 | 模拟器（x86/x86_64）或很老的 32 位 ARM 手机 |
+          | `mimi-1.7.15-audio3.1-arm64-debug.apk` | 32.8 MB | 仅 `arm64-v8a` | **绝大多数手机，推荐** |
+          | `mimi-1.7.15-audio3.1-allabi-debug.apk` | 78.6 MB | 四个 ABI 全量 | 模拟器（x86/x86_64）或很老的 32 位 ARM 手机 |
 
-          - 只想先顶着用、等上游把 3.0 换成 3.1 → 手机上下那个 ≈35 MB 的 `arm64-debug`。
+          - 只想先顶着用、等上游把 3.0 换成 3.1 → 手机上下那个 32.8 MB 的 `arm64-debug`。
             它就是同一个 debug 包，删掉了用不上的三份 `libmimi_android_jni.so`，重新对齐并重签。
           - `allabi-debug` 是 `assembleDebug` 原样产物，模拟器和老机器才需要。
           - 两个包都带调试日志，比官方 release 版稍慢一点点，功能一致。
