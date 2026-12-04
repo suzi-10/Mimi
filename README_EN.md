@@ -2,8 +2,8 @@
 > **Unofficial fork that only publishes the "Audio 3.1" Android test build.** Upstream [yuxino/mimi](https://github.com/yuxino/mimi) still ships Audio 3.0 on Android.
 >
 > - **What changed**: only the Alibaba Cloud streaming recognition model id, `3.0` → `3.1` — 4 files, 9 lines. Protocol, endpoints and every other feature are untouched. See [FORK-NOTES.md](FORK-NOTES.md).
-> - **Which APK**: the [release](https://github.com/suzi-10/Mimi/releases/tag/audio3.1) has two — the ≈78 MB `coexist-debug` build **installs alongside the official app** (use this while waiting for the upstream update); the ≈13 MB `slim-arm` build shares the official package name, so the official Mimi **must be uninstalled first**.
-> - Both are signed with a CI debug key, so neither can update an official install. They are functionally identical; the 13 MB build only drops the `x86`/`x86_64` emulator ABIs.
+> - **Which APK**: the [release](https://github.com/suzi-10/Mimi/releases/tag/audio3.1) carries two builds and **both install alongside the official app** — nothing to uninstall, and the official install keeps its settings. Use the 32.8 MB `arm64-debug` build on a phone; the 78.6 MB `allabi-debug` build is only needed for emulators or pre-2017 32-bit ARM phones.
+> - Both are debug builds whose package id is `app.yuxino.mimi.android.dev`, which is what lets them coexist with the official `app.yuxino.mimi.android`. The catch: the dev build starts with empty settings, so you enter the Alibaba workspace id and API key once. `arm64-debug` just drops the `armeabi-v7a`/`x86`/`x86_64` native libraries.
 >
 > The README below is the upstream text, unchanged.
 <div align="center">

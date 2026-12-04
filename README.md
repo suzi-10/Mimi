@@ -2,8 +2,8 @@
 > **这是非官方 fork，只用来发布「Audio 3.1」的安卓测试包。** 上游 [yuxino/mimi](https://github.com/yuxino/mimi) 的安卓版目前仍使用 Audio 3.0。
 >
 > - **改了什么**：只把阿里云流式语音识别模型从 `3.0` 换成 `3.1`，4 个文件共 9 行；协议、端点、其他功能均未改动。明细见 [FORK-NOTES.md](FORK-NOTES.md)。
-> - **装哪个**：[Releases](https://github.com/suzi-10/Mimi/releases/tag/audio3.1) 里有两个包 —— ≈78 MB 的 `coexist-debug` **可以和官方版共存**（只想先顶着用、等上游更新时选它）；≈13 MB 的 `slim-arm` 包名与官方版相同，**必须先卸载官方 Mimi** 才能装。
-> - 两个包都用 CI 调试密钥签名，都不能覆盖安装官方版。两者功能一致，13 MB 版去掉的只是 `x86`/`x86_64` 两个模拟器 ABI。
+> - **装哪个**：[Releases](https://github.com/suzi-10/Mimi/releases/tag/audio3.1) 里有两个包，**两个都能和官方版共存**，不用卸载官方 Mimi、也不会动它的配置 —— 手机装 32.8 MB 的 `arm64-debug`（绝大多数手机够用）；模拟器或 2017 年前的 32 位手机才需要 78.6 MB 的 `allabi-debug`。
+> - 两个都是 debug 包、包名都是 `app.yuxino.mimi.android.dev`，所以和官方版 (`app.yuxino.mimi.android`) 是两个 App。代价是 dev 版首次安装配置为空，要重填一次阿里云业务空间 ID 和 API Key（官方版不受影响）。`arm64-debug` 相对 `allabi-debug` 只省掉 `armeabi-v7a`/`x86`/`x86_64` 三份原生库。
 >
 > 下面的 README 是上游原文，未做改动。
 <div align="center">
